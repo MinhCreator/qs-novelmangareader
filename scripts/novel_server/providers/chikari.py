@@ -1,11 +1,37 @@
+# SPDX-License-Identifier: GPL-3.0-or-later AND MIT
+#
+# Ported to Python from lnreader-plugins' plugins/english/chikari.ts
+#   https://github.com/LNReader/lnreader-plugins
+# The port and its changes: Copyright (C) 2026 dhrruvsharma,
+# GPL-3.0-or-later. The original is under the MIT License:
+#
+# Copyright (c) 2021 Rajarshee Chatterjee
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
 """
 Chikari provider  –  https://chikari.moe
-Ported from the LNReader "Chikari" plugin (lnreader-plugins, v1.0.1).
+Ported from the LNReader "Chikari" plugin (lnreader-plugins, v1.0.3).
 
 The site is backed by a JSON API, so nothing here scrapes HTML:
-  - hot()      → /api/novels?sort=popular
-  - latest()   → /api/novels?sort=updated
-  - search()   → /api/novels?sort=popular&q=<query>[&genre=<slug>]
+  - hot()      → /api/series?type=novel&sort=popular
+  - latest()   → /api/series?type=novel&sort=updated
+  - search()   → /api/series?type=novel&sort=popular&q=<query>[&genre=<slug>]
   - info()     → /api/novels/<slug>  +  /api/novels/<slug>/chapters (paged)
   - chapter()  → /api/novels/<slug>/chapters/<number>/read
 
@@ -81,7 +107,7 @@ class ChikariProvider(NovelProvider):
         }
 
     def _list(self, query: str, offset: int, limit: int) -> dict:
-        data  = fetch_json(f"{BASE}/api/novels?{query}&limit={limit}&offset={offset}")
+        data  = fetch_json(f"{BASE}/api/series?type=novel&{query}&limit={limit}&offset={offset}")
         items = data.get("items") or []
         total = int(data.get("total") or 0)
         return {
